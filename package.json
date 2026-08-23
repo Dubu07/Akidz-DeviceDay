@@ -1,0 +1,14 @@
+{
+  "name": "akidz-device-day",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Akidz Device Day session app",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
