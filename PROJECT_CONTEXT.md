@@ -1,105 +1,29 @@
-# Akidz Device Day — Project Context
+# Akidz Device Day — current project context
 
-Last updated: 2026-08-23
+Updated 2026-09-13, version 2.0.0.
 
-## Current Product Goal
+The user approved implementation of the **Expressive Storybook** direction and gave full authority to revise activities while retaining the Cloudflare stack. Focus remains on **Be Loyal**, ages 7–12, four age-group teams, one host laptop/projector, and one teacher phone per team. Future session preparation is undecided and outside this release.
 
-Use technology to move Akidz children from passive listening toward active Christian learning through team discussion, decisions, Scripture discovery, application and cooperation.
+The current implementation is described in README.md and docs/RELEASE_NOTES.md. They supersede the original v1 product description. WORKSPACE_DEVELOPMENT_CONTEXT.md remains the user's historical Windows/Cloudflare baseline, not a claim that its dated tool versions were used for this revamp.
 
-The first implementation is deliberately limited to one complete 45–60-minute theme: **Be Loyal**.
+## Current architecture and toolchain
 
-## Confirmed Operating Setup
+- Production: Cloudflare Worker, Static Assets binding ASSETS, D1 binding DB, Wrangler 4.125.0.
+- Compatibility date: 2026-08-23, retained from the supplied project.
+- UI: native ES modules, HTML and CSS. No application framework or runtime package installation.
+- Test environment: Linux, Node 24.19.0. Package supports Node >=22.13; original Windows Node 22.18 satisfies that range.
+- Tests: Node test runner, real SQLite via node:sqlite, jsdom 26.1.0. Prettier 3.8.1 formats source.
+- Local Node server: JSON data file; Cloudflare deployment: independent room records in D1.
+- New secret name: HOST_CODE, required for deployed room creation; no real value included.
+- Session revision controls host ordering; storage version controls all concurrent room updates.
+- 16 KB API request bound; 200 KB room snapshot bound; 320-character fields, 100-character shared-code lines; projector pages up to 210 characters.
 
-- One Windows laptop runs the local application.
-- One projector can use extended or duplicate display.
-- One additional teacher is expected to act as host.
-- Four team teachers use their phones as team controllers.
-- Localhost testing requires the phones to join the same Wi-Fi or laptop hotspot.
-- Public hosting will later allow teachers to use their own mobile data.
+## Product decisions
 
-## Teams
+Ten scenes form a continuous 45–60 minute experience across React, Experience, Discover, Apply, Unite. Two unscored votes precede four manually scored activities and a shared code. Teams may earn 50 points each. Longer or faster answers are not privileged. Distinct team symbols supplement colours.
 
-- Yellow: 7 years old
-- Blue: 8–9 years old
-- Red: 10 years old
-- Green: 11–12 years old
+The server is authoritative for submissions, scores and phase. Public data excludes host credentials, controller tokens and private teaching notes. Teachers retain drafts locally. Rehearsals never enter standings. Completion is immutable.
 
-## Learning Framework
+Old app_state remains intact. Migration imports completed legacy results separately; old active rooms are not converted. Finish them before upgrade. No automatic deletion or archival is implemented.
 
-1. React
-2. Experience
-3. Discover
-4. Apply
-5. Unite
-
-## First Session
-
-**Theme:** Be Loyal
-
-**Big idea:** A loyal friend stays, tells the truth with love, and helps you do what is right.
-
-**Bible anchors:** David and Jonathan in 1 Samuel 18–20 and Proverbs 17:17.
-
-**Activity sequence:**
-
-- Loyal or Not? — hidden team votes
-- The Loyalty Test — Kai and Noah story choices
-- Jonathan’s Choice — Bible investigation and reconsideration
-- Loyalty Under Pressure — age-specific application
-- The Akidz Loyalty Code — cooperative contribution
-
-## Version-One Roles
-
-### Host
-
-- Creates and starts a room
-- Controls progression and answer visibility
-- Awards points for open responses
-- Completes and saves the session
-
-### Team teacher
-
-- Joins one assigned team
-- Facilitates discussion
-- Submits and revises the team answer while submissions are open
-
-### Projector audience
-
-- Sees session content, submission progress, revealed responses and results
-
-## Current Technical Baseline
-
-- Runtime: Node.js 22 or later
-- Frontend: dependency-free HTML, CSS and browser JavaScript
-- Local server: Node.js HTTP server
-- Live synchronization: browser polling approximately every 1–1.2 seconds
-- Local persistence: JSON file
-- Windows launcher: batch files
-
-The frontend, content model and domain rules are kept separate from the JSON persistence layer so hosting and persistence can be replaced later.
-
-## Stored Data
-
-- Session room and state
-- Connected team claims
-- Team submissions
-- Points awarded
-- Completed session results
-- Cumulative colour-team totals
-
-No child names, accounts or other personal information are stored.
-
-## Deferred Until After the Local Pilot
-
-- Cloudflare Workers deployment
-- D1 persistence
-- User accounts
-- Session editor
-- Additional themes
-- Persistent child profiles
-- Image uploads
-- Badges and the Akidz shared world
-
-## Refactoring Rule
-
-Do not build a generalized authoring platform based on one theme. Run Be Loyal first, add a second theme, then refactor the patterns proven to be reusable.
+See docs/TEST_REPORT.md for verified behaviours and explicit limits of testing. Deliverable is the updated ZIP, with an offline visual preview. Deployment is a separate operator action.

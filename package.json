@@ -1,14 +1,27 @@
 {
   "name": "akidz-device-day",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Local-first Akidz Device Day session app",
+  "description": "Expressive storybook classroom session on Cloudflare Workers, Static Assets and D1",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test test/session-engine.test.mjs test/stores.test.mjs test/http-smoke.test.mjs test/ui.test.mjs",
+    "cf:dev": "wrangler dev --local",
+    "cf:deploy": "wrangler deploy",
+    "cf:migrate": "wrangler d1 migrations apply akidz-device-day --remote",
+    "cf:migrate:local": "wrangler d1 migrations apply akidz-device-day --local",
+    "cf:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "preview:build": "node scripts/build-preview.mjs",
+    "test:cf": "node scripts/test-cloudflare.mjs",
+    "format": "prettier --write public/*.js public/js/*.js public/styles.css public/index.html lib/*.mjs content/*.mjs test/*.mjs scripts/*.mjs server.mjs worker.mjs package.json wrangler.jsonc"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "prettier": "3.8.1",
+    "wrangler": "4.125.0"
   }
 }

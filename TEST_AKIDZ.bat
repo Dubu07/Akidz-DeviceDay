@@ -9,5 +9,10 @@ if errorlevel 1 (
   exit /b 1
 )
 
-node --test
+call npm ci
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
+call npm test
 pause

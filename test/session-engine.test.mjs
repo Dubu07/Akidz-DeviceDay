@@ -1,69 +1,175 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  completeSession,
   createSession,
-  emptyData,
   joinTeam,
-  leaderboard,
-  performHostAction,
+  submitAnswer,
   publicSession,
   sessionScores,
-  submitAnswer
+  answerPages,
+  performHostAction,
+  TEAM_IDS,
 } from "../lib/session-engine.mjs";
-
-test("creates a six-digit room and protects duplicate team claims", () => {
-  const data = emptyData();
-  const session = createSession(data);
-  assert.match(session.roomCode, /^\d{6}$/);
-  const joined = joinTeam(session, "yellow");
-  assert.equal(joined.teamId, "yellow");
-  assert.throws(() => joinTeam(session, "yellow"), /already connected/);
-  assert.equal(joinTeam(session, "yellow", joined.token).token, joined.token);
+import { loyaltySession, publicContent } from "../content/loyalty-session.mjs";
+import { act, answer, go } from "./helpers.mjs";
+function setup() {
+  const s = createSession();
+  const teams = Object.fromEntries(TEAM_IDS.map((id) => [id, joinTeam(s, id)]));
+  act(s, "start");
+  return { s, teams };
+}
+function submitAll(s, teams) {
+  const a = loyaltySession.activities[s.currentIndex];
+  for (const id of TEAM_IDS)
+    submitAnswer(s, id, teams[id].teamToken, a.id, s.epoch, answer(a));
+}
+test("host commands are idempotent and reject a stale host revision", () => {
+  const s = createSession();
+  const cmd = {
+    action: "start",
+    commandId: crypto.randomUUID(),
+    expectedRevision: 0,
+  };
+  performHostAction(s, cmd);
+  performHostAction(s, cmd);
+  assert.equal(s.revision, 1);
+  assert.equal(s.currentIndex, 0);
+  assert.throws(
+    () => performHostAction(s, { ...cmd, commandId: crypto.randomUUID() }),
+    { status: 409 },
+  );
 });
-
-test("runs an objective vote and hides answers until reveal", () => {
-  const data = emptyData();
-  const session = createSession(data);
-  const yellow = joinTeam(session, "yellow");
-  performHostAction(data, session, "start");
-
-  submitAnswer(session, "yellow", yellow.token, "react-1", { choice: "Loyal" });
-  assert.equal(sessionScores(session).yellow, 2);
-  assert.deepEqual(publicSession(session).submissions, {});
-
-  performHostAction(data, session, "reveal");
-  assert.equal(publicSession(session).submissions.yellow.answer.choice, "Loyal");
+test("answer and host keys never leak before reveal; teams see only their own answer", () => {
+  const { s, teams } = setup();
+  go(s, "invitation");
+  submitAll(s, teams);
+  act(s, "award", { teamId: "yellow", points: 10 });
+  const pub = publicSession(s);
+  assert.deepEqual(pub.submissions, {});
+  assert.equal(pub.scores.yellow, 0);
+  assert.equal(publicSession(s, "host").scores.yellow, 10);
+  assert.equal(
+    Object.keys(publicSession(s, "team", "yellow").submissions).length,
+    1,
+  );
+  assert.equal(pub.activity.revealText, undefined);
+  const serialized = JSON.stringify([pub, publicContent()]);
+  for (const secret of [
+    s.hostKey,
+    teams.yellow.teamToken,
+    "correctChoice",
+    "hostNotes",
+    "teamPrompts",
+  ])
+    assert.ok(!serialized.includes(secret));
+  act(s, "reveal");
+  assert.equal(publicSession(s).scores.yellow, 10);
+  assert.equal(Object.keys(publicSession(s).submissions).length, 4);
 });
-
-test("supports manual awards and saves one leaderboard result", () => {
-  const data = emptyData();
-  const session = createSession(data);
-  performHostAction(data, session, "start");
-  performHostAction(data, session, "award", { activityId: "experience-3", teamId: "red", points: 10 });
-  assert.equal(sessionScores(session).red, 10);
-
-  completeSession(data, session);
-  completeSession(data, session);
-  assert.equal(data.results.length, 1);
-  assert.equal(leaderboard(data).totals.red, 10);
+test("stale activity, reopened epoch, closed answers, invalid token and oversize text are rejected", () => {
+  const { s, teams } = setup();
+  go(s, "pressure");
+  const a = loyaltySession.activities[s.currentIndex],
+    epoch = s.epoch;
+  const send = (
+    id = "pressure",
+    ep = s.epoch,
+    body = answer(a),
+    token = teams.yellow.teamToken,
+  ) => submitAnswer(s, "yellow", token, id, ep, body);
+  assert.throws(() => send("invitation"), { status: 409 });
+  assert.throws(() => send("pressure", epoch, answer(a), "wrong"), {
+    status: 403,
+  });
+  assert.throws(
+    () => send("pressure", epoch, { action: "x".repeat(321), words: "hello" }),
+    { status: 400 },
+  );
+  act(s, "close");
+  assert.throws(() => send(), { status: 409 });
+  act(s, "open");
+  assert.throws(() => send("pressure", epoch), { status: 409 });
+  send();
+  assert.ok(s.submissions.pressure.yellow);
 });
-
-test("requires every team contribution before awarding unity points", () => {
-  const data = emptyData();
-  const session = createSession(data);
-  const joined = {};
-  for (const teamId of ["yellow", "blue", "red", "green"]) joined[teamId] = joinTeam(session, teamId);
-  performHostAction(data, session, "start");
-
-  while (session.currentIndex < 12) performHostAction(data, session, "next");
-  assert.equal(session.currentIndex, 12);
-  assert.equal(session.submissionStatus, "open");
-  assert.throws(() => performHostAction(data, session, "awardUnity"), /All four teams/);
-
-  for (const teamId of Object.keys(joined)) {
-    submitAnswer(session, teamId, joined[teamId].token, "unite-code", { answer: `${teamId} contribution` });
+test("revising an answer clears its award and a released controller cannot submit", () => {
+  const { s, teams } = setup();
+  go(s, "pressure");
+  submitAll(s, teams);
+  act(s, "award", { teamId: "yellow", points: 10 });
+  submitAll(s, teams);
+  assert.equal(sessionScores(s).yellow, 0);
+  act(s, "releaseTeam", { teamId: "yellow" });
+  assert.throws(
+    () =>
+      submitAnswer(
+        s,
+        "yellow",
+        teams.yellow.teamToken,
+        "pressure",
+        s.epoch,
+        answer(loyaltySession.activities[s.currentIndex]),
+      ),
+    { status: 403 },
+  );
+  assert.ok(s.submissions.pressure.yellow);
+  const replacement = joinTeam(s, "yellow");
+  assert.notEqual(replacement.teamToken, teams.yellow.teamToken);
+});
+test("full live session reaches 50 per team, requires all four unity contributions, and locks completion", () => {
+  const { s, teams } = setup();
+  for (const a of loyaltySession.activities) {
+    go(s, a.id);
+    if (a.type === "info") continue;
+    if (a.unityPoints)
+      assert.throws(() => act(s, "awardUnity"), { status: 409 });
+    submitAll(s, teams);
+    if (a.manualPoints)
+      for (const id of TEAM_IDS) act(s, "award", { teamId: id, points: 10 });
+    if (a.unityPoints) act(s, "awardUnity");
+    else {
+      act(s, "close");
+      act(s, "reveal");
+      act(s, "takeaway");
+    }
   }
-  performHostAction(data, session, "awardUnity");
-  assert.deepEqual(sessionScores(session), { yellow: 10, blue: 10, red: 10, green: 10 });
+  act(s, "complete");
+  assert.deepEqual(sessionScores(s), {
+    yellow: 50,
+    blue: 50,
+    red: 50,
+    green: 50,
+  });
+  assert.equal(s.status, "completed");
+  assert.throws(() => act(s, "previous"), { status: 409 });
+  assert.throws(() => joinTeam(s, "yellow"), { status: 409 });
+});
+test("demo answers are rehearsal-only, unity revisions invalidate the shared award", () => {
+  const { s } = setup();
+  go(s, "code");
+  assert.throws(() => act(s, "demo"), { status: 403 });
+  s.rehearsal = true;
+  act(s, "demo");
+  act(s, "awardUnity");
+  assert.equal(s.unityAwarded, true);
+  act(s, "open");
+  submitAnswer(s, "yellow", s.teams.yellow.token, "code", s.epoch, {
+    answer: "We keep our promises.",
+  });
+  assert.equal(s.unityAwarded, false);
+  assert.equal(sessionScores(s).green, 0);
+});
+test("missing scores require explicit skip; long response pages remain bounded", () => {
+  const { s, teams } = setup();
+  go(s, "invitation");
+  submitAll(s, teams);
+  assert.throws(() => act(s, "next"), { status: 409 });
+  go(s, "closing");
+  assert.throws(() => act(s, "complete"), { status: 409 });
+  act(s, "complete", { force: true });
+  for (const p of answerPages({
+    action: "a".repeat(320),
+    words: "a short phrase ".repeat(22),
+  }))
+    assert.ok(p.text.length > 0 && p.text.length <= 210);
 });

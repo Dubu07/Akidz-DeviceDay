@@ -1,91 +1,125 @@
-# Akidz Device Day — Localhost MVP
+# Akidz Device Day — Storybook Edition
 
-This is the first working version of the Akidz interactive session system. It contains one complete session: **Be Loyal**.
+A complete **Be Loyal** classroom session for four teams, rebuilt around an expressive illustrated story. Same deployment stack: **Cloudflare Workers + Static Assets + D1 + Wrangler**. No frontend framework, external font service, paid API, or image-generation service is needed to run it.
 
-The application runs locally on a Windows laptop. It provides:
+## See the redesign
 
-- A host dashboard
-- A clean projector display
-- Four mobile teacher controllers
-- The five-round React → Experience → Discover → Apply → Unite journey
-- Age-specific challenges for Yellow, Blue, Red and Green
-- Automatic and host-awarded points
-- Saved session results
-- A cumulative team leaderboard
+Extract the ZIP first. Open **PREVIEW.html** to explore 53 sample screens, including the home page, teacher controllers, host desk, projector scenes, and completion. Its size selector includes 1280 × 720, 1920 × 1080, and phone widths. This preview uses the actual app views with sample responses; room controls are inactive. Keep it beside the `public` folder.
 
-No child accounts or personal information are used.
+For the working application, install **Node.js 22.13 or later**, open this folder in a terminal, and run:
 
-## Requirements
-
-- Windows 10 or Windows 11
-- Node.js 22 or later
-- A modern browser
-- All testing devices connected to the same Wi-Fi or laptop hotspot
-
-There are no npm packages to install for this version.
-
-## Start on Windows
-
-1. Double-click `START_AKIDZ.bat`.
-2. If Windows Firewall asks, allow Node.js on **Private networks**.
-3. The home page opens at `http://localhost:4173`.
-4. Select **Create Loyalty Room**.
-5. Open the projector view from the host dashboard.
-6. Teachers open the phone address printed in the black command window.
-7. Teachers select **Join as Team**, enter the room code and choose their assigned colour.
-
-The black command window must stay open while the session is running. Press `Ctrl+C` inside it to stop the server.
-
-## Phone connection during localhost testing
-
-`localhost` only works on the laptop itself. Teacher phones must use one of the network addresses printed by the server, for example:
-
-```text
-http://192.168.137.1:4173
+```sh
+npm start
 ```
 
-All phones must be connected to the same network as the laptop. If the laptop creates a mobile hotspot, connect the phones to that hotspot for the local test.
+Open **http://localhost:4173**. No package installation is needed for this local Node server. Windows users can also double-click **START_AKIDZ.bat**. The terminal prints the laptop's network address for teacher phones on the same Wi-Fi. If phones cannot connect, check that the network permits device-to-device traffic and the computer firewall permits this local server.
 
-Once the system is deployed publicly, teachers can use their own mobile data without joining the laptop hotspot.
+Local sessions are stored in `data/akidz-data.json`. Back up that file before replacing an existing installation. Cloudflare uses D1 instead; these two stores are independent. Opening `public/index.html` as a file will not run the application.
 
-## Projector setup
+## Run a session
 
-Recommended setup:
+1. Select **Let's begin**. Choose **Take a practice run** to rehearse. On Cloudflare, enter your facilitator code.
+2. Open the projector from the host desk. It opens in a separate tab; move it to the extended projector display and select full screen.
+3. Give one phone to each team teacher: Yellow (7), Blue (8–9), Red (10), Green (11–12). Join using the QR or six-digit code.
+4. The host's primary button leads through the scenes: discussion → close answers → reveal → takeaway → next scene. Private teaching notes sit beside the scene. Score written answers from the host desk.
+5. During a written reveal, select a team and response page. This keeps long contributions readable. **More** can reopen answers or move on with an explicit missing-answer/score confirmation.
+6. Each team contributes a line to the Loyalty Code. Review all four, then award the shared 10 points and read the code together.
+7. At the closing scene, finish the session. Real results enter **Our journey**; rehearsals never do. Download a text recap from the completion page.
 
-- Extend the Windows display.
-- Keep the host dashboard on the laptop screen.
-- Open the projector view in a second browser window.
-- Move that window to the projector and select **Full Screen**.
+The five chapters take about 48 minutes, leaving room for joining and transitions. The two warm-up votes are unscored. Invitation, Under Pressure, Bible Detective, and Practise each offer **0, 5, or 10 points** per team; the shared code adds **10**, for a **50-point maximum**. Assess age-appropriate understanding and care, using each scene's scoring guidance. There is no speed bonus.
 
-Duplicate display also works, but the audience will see the host controls unless the host uses another device.
+Drafts stay in the teacher's browser. A received-answer confirmation means the server accepted the response. Reopening a scene changes its submission epoch, preventing an old form from submitting into a new discussion. If a controller is lost, release that team at the host desk; its answers remain and a replacement phone can join. The host key is kept in the browser that created the room: the room code alone cannot restore host access on another device. Keep that browser profile available.
 
-## Team assignments
+## Deploy the update to the existing Cloudflare site
 
-| Team | Age group |
+**This ZIP has not been deployed. Finish any old-edition sessions before upgrading.** The included Wrangler configuration retains the original Worker name and D1 binding. Check that it targets your intended account/database before running remote commands.
+
+Install dependencies and verify the package:
+
+```sh
+npm ci
+npm test
+npm run cf:check
+```
+
+Then sign into Cloudflare and back up the existing database:
+
+```sh
+npx wrangler login
+npx wrangler d1 export akidz-device-day --remote --output=akidz-before-storybook.sql
+```
+
+Set a private facilitator code, apply migrations, and deploy, in this order:
+
+```sh
+npx wrangler secret put HOST_CODE
+npm run cf:migrate
+npm run cf:deploy
+```
+
+Enter the facilitator code only at Wrangler's prompt. Share it with facilitators who create rooms. It is separate from a room's six-digit join code. The deployed app refuses new room creation until `HOST_CODE` is configured. Do not place the real code in source files.
+
+Migration `0002_storybook.sql` is additive: it retains the original `app_state`, imports its completed scores into a separate legacy history, and adds per-room storage for the new edition. **Old active room links do not resume in this edition.** New scoring differs, so legacy scores remain on the separate **Previous edition** tab rather than being added to the new leaderboard. If migration 0001 is already recorded, Wrangler only applies 0002. [Cloudflare migration documentation](https://developers.cloudflare.com/d1/reference/migrations/).
+
+After deployment, reload open browsers and run one rehearsal using the projector and teacher phones. If rollback is needed, restore the previous Worker deployment/code; `app_state` remains available to it. Keep the new tables and the backup. New-edition rooms/results cannot be read by the old app. Do not reset D1 or delete its migration records as a rollback step.
+
+Cloudflare secret setup is described in the [official Workers secret guide](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+## Test against the local Cloudflare runtime
+
+For a disposable automated four-team run, with its own temporary local D1 database:
+
+```sh
+npm run test:cf
+```
+
+This starts and stops a local Worker, applies both migrations, exercises every scene, and verifies the final results. It uses a test-only facilitator code and ports 4186 / 9235. No production requests are made.
+
+For a manual local D1 rehearsal:
+
+```sh
+npm run cf:migrate:local
+```
+
+Create `.dev.vars` beside `wrangler.jsonc`, containing a local-only value such as `HOST_CODE="local-rehearsal-code"`, then run:
+
+```sh
+npm run cf:dev
+```
+
+Use the URL printed by Wrangler. If your environment cannot enumerate network interfaces, specify addresses and ports explicitly:
+
+```sh
+npm run cf:dev -- --ip 127.0.0.1 --port 8787 --inspector-port 9230
+```
+
+Keep `.dev.vars` out of archives and source control. For the Node server, `HOST_CODE` is optional: set it as an environment variable to require a facilitator code locally too.
+
+## Project map
+
+| Path | Purpose |
 | --- | --- |
-| Yellow | 7 years old |
-| Blue | 8–9 years old |
-| Red | 10 years old |
-| Green | 11–12 years old |
+| `content/loyalty-session.mjs` | Be Loyal's ten scenes, age prompts, teaching notes, scoring guidance |
+| `public/styles.css` | Storybook colours, typography, responsive layouts, reduced motion |
+| `public/js/views.js` | Home, host, controller, projector, guide and results views |
+| `public/js/ui.js` | Shared UI and rendering that preserves form focus |
+| `public/app.js` | Polling, drafts, commands, QR, connection recovery and recap |
+| `public/assets` | Three original illustrations and self-hosted fonts |
+| `lib/session-engine.mjs` | Session rules, visibility, scores and idempotent commands |
+| `lib/d1-store.mjs` | Per-room compare-and-swap persistence on D1 |
+| `lib/json-store.mjs` | Serialized atomic local JSON persistence |
+| `lib/api-handler.mjs` | Shared authenticated host/team API |
+| `worker.mjs` / `server.mjs` | Cloudflare deployment / local Node server |
+| `migrations` | Original schema and additive storybook migration |
+| `test` | Behaviour, storage, HTTP and DOM regression tests |
+| `docs/RELEASE_NOTES.md` | Changes and upgrade implications |
+| `docs/TEST_REPORT.md` | Validation results and remaining classroom checks |
+| `docs/ASSETS.md` | Artwork briefs, fonts and third-party credits |
 
-## Saved data
+After editing views or styles, rebuild the offline preview with `npm run preview:build`. Content remains code-defined for this single theme. A future session editor and other themes are deliberately left for a separate discussion.
 
-Local session and leaderboard data is stored in:
+## Operating notes
 
-```text
-data/akidz-data.json
-```
+Room state and results remain in D1 until the operator removes them. This release has no automatic archival or expiry job. Avoid recording children's names or personal disclosures in projected answers. The six-digit room code grants read access to the shared room; host commands require the private host key, and team submission requires its controller token. Do not use this classroom app for confidential records.
 
-The file is created automatically after the first room is created. Keep a copy of it if the results need to be backed up before moving or replacing the project folder.
-
-## Run tests
-
-Double-click `TEST_AKIDZ.bat`, or run:
-
-```powershell
-node --test
-```
-
-## Current limitation
-
-This is a localhost pilot. The laptop must remain running, and all participating devices must be able to reach the laptop over the same local network. Cloudflare hosting and D1 storage are intentionally deferred until the session experience has been tested.
+Polling is sequential, approximately 1.2 seconds in an active session and 2.5 seconds in the lobby, with slower retries after network failure. There are no offline submissions: drafts persist locally until a teacher successfully sends them. Projector updates require a working connection. Room creation and team claims have D1-backed attempt limits. Test on the actual classroom Wi-Fi and check Cloudflare usage for your session volume.

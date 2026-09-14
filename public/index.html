@@ -2,14 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#17143b" />
-    <title>Akidz Device Day</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff8ec" />
+    <meta
+      name="description"
+      content="A shared story about loyalty. Akidz Device Day brings children together through discussion, discovery and small acts of courage."
+    />
+    <title>Be Loyal · Akidz Device Day</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/fonts/fredoka-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/styles.css" />
+    <script src="/vendor/qrcode.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <div id="app" aria-live="polite"></div>
-    <div id="toast" class="toast" role="status"></div>
-    <script type="module" src="/app.js"></script>
+    <div id="app"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript
+      >Akidz needs JavaScript to connect the host, projector and team
+      controllers. Please enable it in your browser.</noscript
+    >
   </body>
 </html>

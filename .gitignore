@@ -1,5 +1,10 @@
 data/akidz-data.json
 data/akidz-data.*.tmp
 node_modules/
+.wrangler/
+.dev.vars*
+.env*
 .DS_Store
 
+
+*before-storybook.sql
