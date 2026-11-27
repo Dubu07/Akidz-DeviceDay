@@ -5,9 +5,9 @@ import { renderInto, responseParts } from "../public/js/ui.js";
 import * as views from "../public/js/views.js";
 import {
   TEAMS,
-  loyaltySession,
+  thankfulnessSession,
   publicContent,
-} from "../content/loyalty-session.mjs";
+} from "../content/thankfulness-session.mjs";
 import {
   createSession,
   publicSession,
@@ -47,7 +47,7 @@ test("poll rendering preserves teacher textarea identity, caret, draft, and open
   const s = createSession();
   joinTeam(s, "yellow");
   act(s, "start");
-  go(s, "pressure");
+  go(s, "overlooked");
   const st = state(s, "team");
   renderInto(root, views.team(st));
   const input = root.querySelector("textarea");
@@ -70,12 +70,12 @@ test("response rendering escapes untrusted text and projector paginates every lo
     s = createSession();
   const team = joinTeam(s, "yellow");
   act(s, "start");
-  go(s, "pressure");
+  go(s, "overlooked");
   const body = {
     action: "<img src=x onerror=alert(1)>",
     words: "Long thoughtful response ".repeat(12),
   };
-  submitAnswer(s, "yellow", team.teamToken, "pressure", s.epoch, body);
+  submitAnswer(s, "yellow", team.teamToken, "overlooked", s.epoch, body);
   act(s, "reveal");
   assert.deepEqual(responseParts(body), answerPages(body));
   const st = state(s, "projector");
@@ -88,7 +88,7 @@ test("all scenes and phases render for host, projector and team; control binding
     s = createSession({ rehearsal: true });
   act(s, "start");
   let count = 0;
-  for (const a of loyaltySession.activities) {
+  for (const a of thankfulnessSession.activities) {
     go(s, a.id);
     if (a.type !== "info") act(s, "demo");
     for (const phase of a.type === "info"
@@ -138,7 +138,7 @@ test("client recovers from an initial network failure and keeps a teacher draft 
   const s = createSession();
   const team = joinTeam(s, "yellow");
   act(s, "start");
-  go(s, "pressure");
+  go(s, "overlooked");
   await store.create(s);
   const dom = new JSDOM('<div id="app"></div><div id="toast"></div>', {
     url: `http://localhost:4173/?view=team&room=${s.roomCode}`,
@@ -197,17 +197,17 @@ test("client recovers from an initial network failure and keeps a teacher draft 
   const input = form.querySelector('[name="action"]');
   const words = form.querySelector('[name="words"]');
   input.focus();
-  input.value = "Stand beside our friend.";
+  input.value = "Offer to help tidy the tables.";
   input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-  words.value = "Let’s tell the truth together.";
+  words.value = "Thank you for making this a lovely day.";
   words.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   await nextPoll();
   assert.equal(document.querySelector('[name="action"]'), input);
-  assert.equal(input.value, "Stand beside our friend.");
+  assert.equal(input.value, "Offer to help tidy the tables.");
   form.dispatchEvent(
     new dom.window.Event("submit", { bubbles: true, cancelable: true }),
   );
   await until(() => document.body.textContent.includes("Answer received"));
   const stored = await store.getSession(s.roomCode);
-  assert.equal(stored.submissions.pressure.yellow.answer.action, input.value);
+  assert.equal(stored.submissions.overlooked.yellow.answer.action, input.value);
 });

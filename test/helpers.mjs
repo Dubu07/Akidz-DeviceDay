@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
-import { loyaltySession } from "../content/loyalty-session.mjs";
+import { thankfulnessSession } from "../content/thankfulness-session.mjs";
 import { performHostAction } from "../lib/session-engine.mjs";
 export function act(s, action, payload = {}) {
   return performHostAction(s, {
@@ -16,12 +16,12 @@ export function answer(a) {
   if (a.type === "vote-reason")
     result.reason = "Stay beside Noah and kindly include him.";
   for (const f of a.fields || [])
-    result[f.id] = "Stay caring and speak truth kindly.";
+    result[f.id] = "Notice kindness, say thank you, and help someone.";
   return result;
 }
 export function go(s, id) {
   act(s, "goto", {
-    index: loyaltySession.activities.findIndex((a) => a.id === id),
+    index: thankfulnessSession.activities.findIndex((a) => a.id === id),
     force: true,
   });
 }

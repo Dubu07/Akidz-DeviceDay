@@ -131,7 +131,11 @@ function render() {
       const q = window.qrcode(0, "M");
       q.addData(`${location.origin}/?view=join&room=${st.roomCode}`);
       q.make();
-      qr.innerHTML = q.createSvgTag({ cellSize: 3, margin: 12, scalable: true });
+      qr.innerHTML = q.createSvgTag({
+        cellSize: 3,
+        margin: 12,
+        scalable: true,
+      });
       qr.querySelector("svg")?.setAttribute(
         "aria-label",
         "Scan to join this room",
@@ -306,7 +310,11 @@ async function createRoom(form) {
     save(
       "akidz-recent",
       [
-        { roomCode: r.roomCode, rehearsal: data.get("mode") === "rehearsal" },
+        {
+          roomCode: r.roomCode,
+          rehearsal: data.get("mode") === "rehearsal",
+          templateId: st.bootstrap.content.id,
+        },
         ...read("akidz-recent", []),
       ].slice(0, 5),
     );
@@ -378,21 +386,21 @@ async function submit(form) {
 }
 function downloadRecap() {
   const s = st.session;
-  const text = `AKIDZ — BE LOYAL\n${s.rehearsal ? "REHEARSAL — not saved to leaderboard" : "SESSION COMPLETE"}\nRoom ${s.roomCode}\n${new Date(s.completedAt).toLocaleString()}\n\n${s.content.bigIdea}\n\nTEAM POINTS\n${Object.entries(
+  const text = `AKIDZ — ${s.content.theme.toUpperCase()}\n${s.rehearsal ? "REHEARSAL — not saved to leaderboard" : "SESSION COMPLETE"}\nRoom ${s.roomCode}\n${new Date(s.completedAt).toLocaleString()}\n\n${s.content.bigIdea}\n\nTEAM POINTS\n${Object.entries(
     s.scores,
   )
     .map(([id, n]) => `${st.bootstrap.teams[id].name}: ${n}`)
-    .join("\n")}\n\nOUR LOYALTY CODE\n${
+    .join("\n")}\n\nOUR GRATITUDE CODE\n${
     Object.entries(s.codeLines)
       .map(([id, v]) => `${st.bootstrap.teams[id].name}: ${v.answer.answer}`)
       .join("\n") || "Shared code not completed."
-  }\n\nTHIS WEEK\nKeep a promise. Include someone. Speak truth kindly. Ask a trusted adult for help when someone is unsafe.\n`;
+  }\n\nTHIS WEEK\nNotice one gift each day. Thank someone specifically. Choose one helpful action. Bring God your thanks and honest feelings.\n`;
   const url = URL.createObjectURL(
     new Blob([text], { type: "text/plain;charset=utf-8" }),
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = `Akidz-Be-Loyal-${s.roomCode}.txt`;
+  a.download = `Akidz-Thankfulness-${s.roomCode}.txt`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -502,7 +510,9 @@ window.addEventListener("pageshow", (ev) => {
 async function init() {
   render();
   st.bootstrap = await api("/api/bootstrap");
-  st.recent = read("akidz-recent", []);
+  st.recent = read("akidz-recent", []).filter(
+    (room) => room.templateId === st.bootstrap.content.id,
+  );
   if (st.view === "leaderboard") {
     st.board = await api(
       `/api/leaderboard${st.legacy ? "?edition=legacy" : ""}`,

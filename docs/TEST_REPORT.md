@@ -1,4 +1,26 @@
-# Validation report — Storybook 2.0.0
+# Validation report — Thankfulness update
+
+Verified 2026-11-28 on Windows using temporary Node 22.23.5 and pinned Wrangler 4.125.0. The workstation default is Node 20.19.4, below the repository requirement; the temporary runtime leaves that installation unchanged.
+
+| Check | Result |
+| --- | --- |
+| Full Node test suite | **19 passed, 0 failed** with `npx --yes --package=node@22 node --test test/session-engine.test.mjs test/stores.test.mjs test/http-smoke.test.mjs test/ui.test.mjs` |
+| Local Cloudflare/D1 | **Passed** with `npx --yes --package=node@22 node scripts/test-cloudflare.mjs`; disposable local D1, both migrations, full four-team session |
+| Cloudflare packaging | **Passed** with `npx --yes --package=node@22 node node_modules/wrangler/bin/wrangler.js deploy --dry-run --outdir .wrangler/dry-run`; DB and ASSETS bindings resolved, no publication |
+| Offline preview | **53 screens rebuilt** with `npx --yes --package=node@22 node scripts/build-preview.mjs` |
+| Artwork generation | Three original SVGs rebuilt successfully |
+| Browser layout inspection | **Unavailable:** the browser access host could not open a local preview |
+| Production deployment | **Not performed; separate authorization required** |
+
+The existing tests cover the four-team lifecycle, scoring, private/public separation, draft preservation, stale requests, storage concurrency and local asset delivery. Two added storage regressions cover old lesson room rejection on reads and writes, plus retention of completed loyalty scores in Previous edition rather than Thankfulness standings. Both JSON and D1 are checked.
+
+Review `PREVIEW.html` at phone and projector sizes, especially the new headline, longest takeaway, Bible retelling and four-line Gratitude Code. A live rehearsal should also check camera QR scanning, actual teacher phones, projector readability and Wi-Fi. DOM tests do not validate CSS layout or visual overflow. No production account, secret, database or deployment was contacted for these checks.
+
+`npm ci` reported four high-severity findings in the existing dependency tree. Dependency upgrades were kept outside the theme update; no forced audit fix was run.
+
+The report below is retained as historical validation of the earlier loyalty release.
+
+# Validation report — Storybook 2.0.0 (historical)
 
 Verified 2026-09-13 in Linux with Node 24.19.0 and the pinned Wrangler 4.125.0.
 

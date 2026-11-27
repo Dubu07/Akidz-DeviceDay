@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { loyaltySession } from "../content/loyalty-session.mjs";
+import { thankfulnessSession } from "../content/thankfulness-session.mjs";
 import { answer } from "./helpers.mjs";
 test("HTTP: facilitator access, four-team full lifecycle, published scores and immutable results", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "akidz-http-"));
@@ -49,13 +49,13 @@ test("HTTP: facilitator access, four-team full lifecycle, published scores and i
     assert.equal(r.status, status, JSON.stringify(data));
     return data;
   }
-  assert.match(await (await fetch(base)).text(), /Be Loyal/);
+  assert.match(await (await fetch(base)).text(), /Thankfulness/);
   for (const asset of [
     "/app.js",
     "/styles.css",
-    "/assets/friendship.png",
-    "/assets/invitation.png",
-    "/assets/jonathan.png",
+    "/assets/gratitude-garden.svg",
+    "/assets/everyday-thanks.svg",
+    "/assets/one-returned.svg",
     "/assets/fonts/fredoka-latin-600-normal.woff2",
     "/vendor/qrcode.js",
   ])
@@ -97,7 +97,7 @@ test("HTTP: facilitator access, four-team full lifecycle, published scores and i
   const start = await cmd("start");
   await call(route + "/host", start, host);
   assert.equal((await call(route)).currentIndex, 0);
-  for (const a of loyaltySession.activities) {
+  for (const a of thankfulnessSession.activities) {
     assert.equal(session.activity.id, a.id);
     if (a.type !== "info") {
       await Promise.all(
@@ -123,7 +123,7 @@ test("HTTP: facilitator access, four-team full lifecycle, published scores and i
         await cmd("takeaway");
       }
     }
-    if (a !== loyaltySession.activities.at(-1)) await cmd("next");
+    if (a !== thankfulnessSession.activities.at(-1)) await cmd("next");
   }
   await cmd("complete");
   assert.equal(session.scores.yellow, 50);

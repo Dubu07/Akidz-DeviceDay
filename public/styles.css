@@ -23,16 +23,16 @@
   font-display: swap;
 }
 :root {
-  --paper: #fff8ec;
-  --paper-deep: #f5ecd9;
-  --ink: #183e43;
-  --muted: #64706a;
-  --coral: #c8523e;
-  --coral-dark: #a63e2e;
-  --teal: #287969;
-  --line: #ded9c8;
-  --gold: #e8ad37;
-  --white: #fffdfa;
+  --paper: #fffaf5;
+  --paper-deep: #fff0df;
+  --ink: #3e3157;
+  --muted: #6c6177;
+  --coral: #ad4932;
+  --coral-dark: #8d3826;
+  --teal: #5d4b86;
+  --line: #e7d9d3;
+  --gold: #e6a72e;
+  --white: #ffffff;
   font-family: Nunito, system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -244,7 +244,7 @@ textarea:focus {
   transform: rotate(4deg);
 }
 .wordmark b:nth-child(3) {
-  color: #e8ad37;
+  color: #e6a72e;
 }
 .wordmark b:nth-child(4) {
   color: #40826c;
@@ -256,7 +256,7 @@ textarea:focus {
 }
 .wordmark i {
   position: absolute;
-  color: #e8ad37;
+  color: #e6a72e;
   font-size: 15px;
   top: -10px;
   left: 50px;
@@ -306,7 +306,7 @@ textarea:focus {
 }
 .hero-lead {
   font-size: 17px;
-  color: #53635e;
+  color: #6c6177;
   margin-top: 30px;
 }
 .hero-meta {
@@ -372,8 +372,8 @@ textarea:focus {
 }
 .home-bottom {
   background: var(--paper-deep);
-  border-top: 1px solid #e5dcc7;
-  border-bottom: 1px solid #e5dcc7;
+  border-top: 1px solid #eadacf;
+  border-bottom: 1px solid #eadacf;
   padding: 36px 7%;
   display: grid;
   grid-template-columns: 190px 1fr;
@@ -393,8 +393,8 @@ textarea:focus {
   display: inline-grid;
   place-items: center;
   font: 600 18px Fredoka;
-  background: #e5d9bd;
-  color: #6e684e;
+  background: #f2d1a5;
+  color: #6b4b30;
   width: 33px;
   height: 33px;
   border-radius: 50%;
@@ -525,7 +525,7 @@ textarea:focus {
 }
 .mode-options label:has(:checked) {
   border-color: var(--teal);
-  background: #eaf0dd;
+  background: #f1e8f6;
 }
 .mode-options small {
   display: block;
@@ -668,8 +668,8 @@ textarea:focus {
   letter-spacing: 0.12em;
 }
 .phase-badge {
-  background: #e7edde;
-  color: #3c6957;
+  background: #eee4f6;
+  color: #574275;
   font-size: 11px;
   font-weight: 800;
   border-radius: 30px;
@@ -686,7 +686,7 @@ textarea:focus {
   height: 74px;
   min-height: 74px;
   padding: 0 28px;
-  background: #fffaf0;
+  background: #fff7ed;
 }
 .host-shell .wordmark {
   font-size: 32px;
@@ -702,7 +702,7 @@ textarea:focus {
 .host-sidebar {
   width: 225px;
   flex-shrink: 0;
-  background: #f3edde;
+  background: #f5eef9;
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -758,8 +758,8 @@ textarea:focus {
   opacity: 0.6;
 }
 .nav-chapter button.selected {
-  background: #dfebdb;
-  color: #245c4d;
+  background: #e8dff2;
+  color: #574275;
   font-weight: 800;
 }
 .nav-chapter button:hover:not(:disabled) {
@@ -797,7 +797,7 @@ textarea:focus {
   gap: 22px;
 }
 .host-lobby-art {
-  background: #f2ebd8;
+  background: #ffecd4;
   border-radius: 18px;
   overflow: hidden;
   display: flex;
@@ -911,8 +911,8 @@ textarea:focus {
 .teaching-notes {
   padding: 23px;
   border-radius: 15px;
-  background: #edf0df;
-  border: 1px solid #dce1cb;
+  background: #f1ecf7;
+  border: 1px solid #ddd1e9;
 }
 .teaching-notes > .eyebrow {
   font-size: 9px;
@@ -924,7 +924,7 @@ textarea:focus {
 }
 .teaching-notes p {
   font-size: 13px;
-  color: #495b4e;
+  color: #62516e;
 }
 .teaching-cue {
   display: flex;
@@ -1295,7 +1295,7 @@ textarea:focus {
 .story-copy .story-body {
   font-size: clamp(16px, 1.65vw, 28px);
   line-height: 1.45;
-  color: #4d5f57;
+  color: #62516e;
 }
 .story-copy h2 {
   font: 800 clamp(17px, 1.85vw, 30px)/1.25 Nunito;
@@ -1319,7 +1319,7 @@ textarea:focus {
   bottom: 14px;
   left: 18px;
   right: 18px;
-  background: #fffaf0eb;
+  background: #fff7edeb;
   padding: 14px 20px;
   border: 1px solid #d8caaa;
   border-radius: 6px;
@@ -1582,7 +1582,7 @@ textarea:focus {
 .response-stage blockquote {
   font: 600 clamp(22px, 2.7vw, 42px)/1.35 Fredoka;
   margin: 0;
-  color: #466159;
+  color: #62516e;
   overflow-wrap: anywhere;
 }
 .unity-stage {
@@ -1681,7 +1681,7 @@ textarea:focus {
   display: flex;
   gap: 12px;
   padding: 14px 18px;
-  background: #edeedb;
+  background: #f5eafb;
   border-radius: 9px;
   margin-bottom: 22px;
   align-items: center;
@@ -1743,7 +1743,7 @@ textarea:focus {
 }
 .answer-choice:has(:checked) {
   border: 2px solid var(--teal);
-  background: #eaf0df;
+  background: #f1e8f6;
   padding: 14px;
 }
 .choice-letter {
@@ -1805,7 +1805,7 @@ textarea:focus {
   gap: 10px;
   font-size: 12px;
   color: var(--teal);
-  background: #eaf0df;
+  background: #f1e8f6;
   border-radius: 30px;
   padding: 14px 20px;
   margin-top: 25px;
@@ -3016,4 +3016,38 @@ textarea:focus {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Thankfulness: apricot light, plum ink, and a garden of everyday gifts. */
+.home-hero {
+  background: radial-gradient(ellipse at 90% 15%, #ffe6b0 0, transparent 47%);
+}
+.hero-art img {
+  mix-blend-mode: normal;
+  border-radius: 46% 46% 22% 25%;
+}
+.art-caption {
+  border-color: #deb581;
+}
+.art-caption small {
+  font-size: 10px;
+}
+.hero-meta,
+.home-journey p {
+  font-size: 14px;
+}
+.home-journey p {
+  max-width: 150px;
+}
+.sidebar-title > div strong {
+  font-size: 20px;
+}
+.host-lobby-art img {
+  object-position: center 56%;
+}
+.story-image img {
+  object-position: center;
+}
+.guide-verse {
+  background: #f4e9f6;
 }

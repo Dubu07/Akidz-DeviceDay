@@ -1,4 +1,18 @@
-# Version 2.0.0 — Expressive Storybook
+# Thankfulness update — 2026-11-28
+
+The user has approved pushing this update to GitHub after local review. Production deployment has not been performed.
+
+The single active lesson is now Thankfulness: everyday gifts, specific appreciation and gratitude expressed through action. Luke 17:11–19 replaces Jonathan’s story, with 1 Thessalonians 5:18 as the memory verse. All ten scenes, age prompts, private teaching notes, rehearsal responses, guide, projector screens, completion and downloadable recap use the new content. The shared activity is now the Gratitude Code. Four teams, five chapters and the 50-point maximum remain.
+
+Apricot, plum and gold replace the old palette. Three original, reproducible SVG illustrations replace the active loyalty images. Fonts and the existing storybook layouts remain. The offline preview includes all 53 updated sample screens.
+
+The lesson has a new template ID. Both storage implementations protect old rooms from reopening with new questions and retain completed loyalty scores under Previous edition, separate from Thankfulness totals. The schema, migrations, Worker identity, D1 binding and facilitator secret name remain unchanged. Finish loyalty sessions before upgrading; no new migration is needed for this theme update.
+
+Validation: 19 automated tests pass; the local Cloudflare/D1 full-session check and Worker packaging dry run pass. Browser layout inspection could not run because the browser access host was unavailable. See TEST_REPORT.md for limits and review steps.
+
+The notes below describe the historical 2.0.0 loyalty release.
+
+# Version 2.0.0 — Expressive Storybook (historical)
 
 ## What changed
 

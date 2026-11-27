@@ -10,7 +10,10 @@ import {
   performHostAction,
   TEAM_IDS,
 } from "../lib/session-engine.mjs";
-import { loyaltySession, publicContent } from "../content/loyalty-session.mjs";
+import {
+  thankfulnessSession,
+  publicContent,
+} from "../content/thankfulness-session.mjs";
 import { act, answer, go } from "./helpers.mjs";
 function setup() {
   const s = createSession();
@@ -19,7 +22,7 @@ function setup() {
   return { s, teams };
 }
 function submitAll(s, teams) {
-  const a = loyaltySession.activities[s.currentIndex];
+  const a = thankfulnessSession.activities[s.currentIndex];
   for (const id of TEAM_IDS)
     submitAnswer(s, id, teams[id].teamToken, a.id, s.epoch, answer(a));
 }
@@ -41,7 +44,7 @@ test("host commands are idempotent and reject a stale host revision", () => {
 });
 test("answer and host keys never leak before reveal; teams see only their own answer", () => {
   const { s, teams } = setup();
-  go(s, "invitation");
+  go(s, "lunch");
   submitAll(s, teams);
   act(s, "award", { teamId: "yellow", points: 10 });
   const pub = publicSession(s);
@@ -68,33 +71,34 @@ test("answer and host keys never leak before reveal; teams see only their own an
 });
 test("stale activity, reopened epoch, closed answers, invalid token and oversize text are rejected", () => {
   const { s, teams } = setup();
-  go(s, "pressure");
-  const a = loyaltySession.activities[s.currentIndex],
+  go(s, "overlooked");
+  const a = thankfulnessSession.activities[s.currentIndex],
     epoch = s.epoch;
   const send = (
-    id = "pressure",
+    id = "overlooked",
     ep = s.epoch,
     body = answer(a),
     token = teams.yellow.teamToken,
   ) => submitAnswer(s, "yellow", token, id, ep, body);
-  assert.throws(() => send("invitation"), { status: 409 });
-  assert.throws(() => send("pressure", epoch, answer(a), "wrong"), {
+  assert.throws(() => send("lunch"), { status: 409 });
+  assert.throws(() => send("overlooked", epoch, answer(a), "wrong"), {
     status: 403,
   });
   assert.throws(
-    () => send("pressure", epoch, { action: "x".repeat(321), words: "hello" }),
+    () =>
+      send("overlooked", epoch, { action: "x".repeat(321), words: "hello" }),
     { status: 400 },
   );
   act(s, "close");
   assert.throws(() => send(), { status: 409 });
   act(s, "open");
-  assert.throws(() => send("pressure", epoch), { status: 409 });
+  assert.throws(() => send("overlooked", epoch), { status: 409 });
   send();
-  assert.ok(s.submissions.pressure.yellow);
+  assert.ok(s.submissions.overlooked.yellow);
 });
 test("revising an answer clears its award and a released controller cannot submit", () => {
   const { s, teams } = setup();
-  go(s, "pressure");
+  go(s, "overlooked");
   submitAll(s, teams);
   act(s, "award", { teamId: "yellow", points: 10 });
   submitAll(s, teams);
@@ -106,19 +110,19 @@ test("revising an answer clears its award and a released controller cannot submi
         s,
         "yellow",
         teams.yellow.teamToken,
-        "pressure",
+        "overlooked",
         s.epoch,
-        answer(loyaltySession.activities[s.currentIndex]),
+        answer(thankfulnessSession.activities[s.currentIndex]),
       ),
     { status: 403 },
   );
-  assert.ok(s.submissions.pressure.yellow);
+  assert.ok(s.submissions.overlooked.yellow);
   const replacement = joinTeam(s, "yellow");
   assert.notEqual(replacement.teamToken, teams.yellow.teamToken);
 });
 test("full live session reaches 50 per team, requires all four unity contributions, and locks completion", () => {
   const { s, teams } = setup();
-  for (const a of loyaltySession.activities) {
+  for (const a of thankfulnessSession.activities) {
     go(s, a.id);
     if (a.type === "info") continue;
     if (a.unityPoints)
@@ -154,14 +158,14 @@ test("demo answers are rehearsal-only, unity revisions invalidate the shared awa
   assert.equal(s.unityAwarded, true);
   act(s, "open");
   submitAnswer(s, "yellow", s.teams.yellow.token, "code", s.epoch, {
-    answer: "We keep our promises.",
+    answer: "We notice God’s gifts.",
   });
   assert.equal(s.unityAwarded, false);
   assert.equal(sessionScores(s).green, 0);
 });
 test("missing scores require explicit skip; long response pages remain bounded", () => {
   const { s, teams } = setup();
-  go(s, "invitation");
+  go(s, "lunch");
   submitAll(s, teams);
   assert.throws(() => act(s, "next"), { status: 409 });
   go(s, "closing");

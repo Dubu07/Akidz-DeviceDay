@@ -11,7 +11,7 @@ import {
   submitAnswer,
   TEAM_IDS,
 } from "../lib/session-engine.mjs";
-import { loyaltySession } from "../content/loyalty-session.mjs";
+import { thankfulnessSession } from "../content/thankfulness-session.mjs";
 import { act, answer, go, sqliteD1 } from "./helpers.mjs";
 for (const kind of ["JSON", "D1"])
   test(`${kind}: simultaneous teams, atomic host commands, rollback, completed results and rehearsal isolation`, async (t) => {
@@ -34,7 +34,7 @@ for (const kind of ["JSON", "D1"])
     );
     await store.updateSession(s.roomCode, (s) => {
       act(s, "start");
-      go(s, "pressure");
+      go(s, "overlooked");
     });
     const before = await store.getSession(s.roomCode);
     await Promise.all(
@@ -44,15 +44,15 @@ for (const kind of ["JSON", "D1"])
             s,
             team.teamId,
             team.teamToken,
-            "pressure",
+            "overlooked",
             before.epoch,
-            answer(loyaltySession.activities[s.currentIndex]),
+            answer(thankfulnessSession.activities[s.currentIndex]),
           ),
         ),
       ),
     );
     assert.equal(
-      Object.keys((await store.getSession(s.roomCode)).submissions.pressure)
+      Object.keys((await store.getSession(s.roomCode)).submissions.overlooked)
         .length,
       4,
     );
@@ -125,3 +125,38 @@ test("JSON failed disk save does not publish uncommitted changes", async (t) => 
   await store.updateSession(s.roomCode, (s) => act(s, "start"));
   assert.equal((await store.getSession(s.roomCode)).status, "active");
 });
+
+for (const kind of ["JSON", "D1"])
+  test(`${kind}: old lesson rooms are protected and completed loyalty scores stay separate`, async (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "akidz-theme-"));
+    const d1 = kind === "D1" ? sqliteD1() : null;
+    const store = d1
+      ? new D1Store(d1)
+      : new JsonStore(path.join(dir, "data.json"));
+    t.after(() => {
+      d1?.db.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+    const old = createSession();
+    await store.create(old);
+    await store.updateSession(old.roomCode, (s) => {
+      act(s, "start");
+      go(s, "closing");
+      act(s, "complete", { force: true });
+      s.templateId = "be-loyal-storybook-v2";
+    });
+    await assert.rejects(store.getSession(old.roomCode), { status: 410 });
+    let called = false;
+    await assert.rejects(
+      store.updateSession(old.roomCode, () => {
+        called = true;
+      }),
+      { status: 410 },
+    );
+    assert.equal(called, false);
+    assert.deepEqual(await store.results(), []);
+    const previous = await store.results(true);
+    assert.equal(previous.length, 1);
+    assert.equal(previous[0].theme, "Be Loyal");
+    assert.equal(previous[0].templateId, "be-loyal-storybook-v2");
+  });

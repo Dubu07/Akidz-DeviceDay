@@ -1,10 +1,12 @@
 # Akidz Device Day — Storybook Edition
 
-A complete **Be Loyal** classroom session for four teams, rebuilt around an expressive illustrated story. Same deployment stack: **Cloudflare Workers + Static Assets + D1 + Wrangler**. No frontend framework, external font service, paid API, or image-generation service is needed to run it.
+A complete **Thankfulness** classroom session for four teams, built around everyday gratitude and Jesus healing ten men in Luke 17:11–19. The memory verse is 1 Thessalonians 5:18. Deployment stack: **Cloudflare Workers + Static Assets + D1 + Wrangler**. No frontend framework, external font service, paid API, or image-generation service is needed to run it.
+
+The thankfulness update has been approved for pushing to GitHub. Production deployment remains pending a separate instruction. Its apricot, plum and gold palette includes three original vector illustrations. See `PROJECT_CONTEXT.md` for the current implementation and deployment handoff.
 
 ## See the redesign
 
-Extract the ZIP first. Open **PREVIEW.html** to explore 53 sample screens, including the home page, teacher controllers, host desk, projector scenes, and completion. Its size selector includes 1280 × 720, 1920 × 1080, and phone widths. This preview uses the actual app views with sample responses; room controls are inactive. Keep it beside the `public` folder.
+Open **PREVIEW.html** to explore 53 sample screens, including the home page, teacher controllers, host desk, projector scenes, and completion. If using a ZIP, extract it first. The size selector includes 1280 × 720, 1920 × 1080, and phone widths. This preview uses the actual app views with sample responses; room controls are inactive. Keep it beside the `public` folder.
 
 For the working application, install **Node.js 22.13 or later**, open this folder in a terminal, and run:
 
@@ -23,16 +25,16 @@ Local sessions are stored in `data/akidz-data.json`. Back up that file before re
 3. Give one phone to each team teacher: Yellow (7), Blue (8–9), Red (10), Green (11–12). Join using the QR or six-digit code.
 4. The host's primary button leads through the scenes: discussion → close answers → reveal → takeaway → next scene. Private teaching notes sit beside the scene. Score written answers from the host desk.
 5. During a written reveal, select a team and response page. This keeps long contributions readable. **More** can reopen answers or move on with an explicit missing-answer/score confirmation.
-6. Each team contributes a line to the Loyalty Code. Review all four, then award the shared 10 points and read the code together.
+6. Each team contributes a line to the Gratitude Code. Review all four, then award the shared 10 points and read the code together.
 7. At the closing scene, finish the session. Real results enter **Our journey**; rehearsals never do. Download a text recap from the completion page.
 
-The five chapters take about 48 minutes, leaving room for joining and transitions. The two warm-up votes are unscored. Invitation, Under Pressure, Bible Detective, and Practise each offer **0, 5, or 10 points** per team; the shared code adds **10**, for a **50-point maximum**. Assess age-appropriate understanding and care, using each scene's scoring guidance. There is no speed bonus.
+The five chapters take about 48 minutes, leaving room for joining and transitions. The two warm-up votes are unscored. The Lunch, Behind the Scenes, Bible Detective, and Practise each offer **0, 5, or 10 points** per team; the shared code adds **10**, for a **50-point maximum**. Assess age-appropriate understanding and care, using each scene's scoring guidance. There is no speed bonus. Children can express disappointment while noticing good things; gratitude never requires pretending everything is fine.
 
 Drafts stay in the teacher's browser. A received-answer confirmation means the server accepted the response. Reopening a scene changes its submission epoch, preventing an old form from submitting into a new discussion. If a controller is lost, release that team at the host desk; its answers remain and a replacement phone can join. The host key is kept in the browser that created the room: the room code alone cannot restore host access on another device. Keep that browser profile available.
 
 ## Deploy the update to the existing Cloudflare site
 
-**This ZIP has not been deployed. Finish any old-edition sessions before upgrading.** The included Wrangler configuration retains the original Worker name and D1 binding. Check that it targets your intended account/database before running remote commands.
+**Finish any Be Loyal sessions before deploying Thankfulness.** The included Wrangler configuration retains the original Worker name and D1 binding. Check that it targets your intended account/database before running remote commands. No new database migration is needed for the theme change. Existing loyalty room links return an explanation asking for a new Thankfulness room, and completed loyalty results remain under **Previous edition**. They are not relabelled as Thankfulness or combined with its totals.
 
 Install dependencies and verify the package:
 
@@ -46,10 +48,10 @@ Then sign into Cloudflare and back up the existing database:
 
 ```sh
 npx wrangler login
-npx wrangler d1 export akidz-device-day --remote --output=akidz-before-storybook.sql
+npx wrangler d1 export akidz-device-day --remote --output=akidz-before-thankfulness.sql
 ```
 
-Set a private facilitator code, apply migrations, and deploy, in this order:
+For a first setup, set a private facilitator code, apply migrations, and deploy, in this order. An existing deployment with `HOST_CODE` configured can retain that secret:
 
 ```sh
 npx wrangler secret put HOST_CODE
@@ -99,12 +101,12 @@ Keep `.dev.vars` out of archives and source control. For the Node server, `HOST_
 
 | Path | Purpose |
 | --- | --- |
-| `content/loyalty-session.mjs` | Be Loyal's ten scenes, age prompts, teaching notes, scoring guidance |
+| `content/thankfulness-session.mjs` | Thankfulness's ten scenes, age prompts, teaching notes, scoring guidance |
 | `public/styles.css` | Storybook colours, typography, responsive layouts, reduced motion |
 | `public/js/views.js` | Home, host, controller, projector, guide and results views |
 | `public/js/ui.js` | Shared UI and rendering that preserves form focus |
 | `public/app.js` | Polling, drafts, commands, QR, connection recovery and recap |
-| `public/assets` | Three original illustrations and self-hosted fonts |
+| `public/assets` | Three active thankfulness SVG illustrations, retained older artwork, and self-hosted fonts |
 | `lib/session-engine.mjs` | Session rules, visibility, scores and idempotent commands |
 | `lib/d1-store.mjs` | Per-room compare-and-swap persistence on D1 |
 | `lib/json-store.mjs` | Serialized atomic local JSON persistence |
@@ -116,7 +118,7 @@ Keep `.dev.vars` out of archives and source control. For the Node server, `HOST_
 | `docs/TEST_REPORT.md` | Validation results and remaining classroom checks |
 | `docs/ASSETS.md` | Artwork briefs, fonts and third-party credits |
 
-After editing views or styles, rebuild the offline preview with `npm run preview:build`. Content remains code-defined for this single theme. A future session editor and other themes are deliberately left for a separate discussion.
+After editing content, views or styles, rebuild the offline preview with `npm run preview:build`. Rebuild the vector artwork with `node scripts/build-thankfulness-art.mjs`. Content remains code-defined for this single active theme. A future session editor and theme picker remain outside this update.
 
 ## Operating notes
 

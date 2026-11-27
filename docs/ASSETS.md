@@ -1,6 +1,18 @@
 # Storybook artwork and credits
 
-## Final project assets
+## Active Thankfulness assets — 2026-11-28
+
+The active lesson uses three original SVG illustrations authored as native vector graphics. They need no image service or runtime dependency. Rebuild them with `node scripts/build-thankfulness-art.mjs`; the script is their editable source. Colours and recurring characters match the apricot, plum and gold theme. Text and controls remain HTML.
+
+| Path | Role |
+| --- | --- |
+| `public/assets/gratitude-garden.svg` | Home, welcome, warm-ups, practice and completion; children tending a garden and sharing kindness |
+| `public/assets/everyday-thanks.svg` | School lunch and overlooked-helper discussion; a shared school setting |
+| `public/assets/one-returned.svg` | Luke 17 Bible story and detective; an interpretation of the thankful man returning to Jesus, with nine figures in the distance |
+
+The Bible illustration is an artistic interpretation, not a historical reconstruction. The helper scene is reused for two episodes; the facilitator narrates their different circumstances. The following PNGs are retained as historical assets and are not used by the active lesson.
+
+## Historical Be Loyal assets
 
 Three illustrations were created with the built-in image-generation tool for this revamp. They are bundled locally, so running the app never calls an image service. They are artistic illustrations, not photographs or historically exact reconstructions.
 
